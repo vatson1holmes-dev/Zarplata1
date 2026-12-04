@@ -1,0 +1,1731 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" id="metaThemeColor" content="#f4f6f9">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Учёт ЗП">
+    <meta name="description" content="Ежедневный учёт и расчёт заработной платы по количеству обработанных автомобилей и полноценным сменам">
+    
+    <!-- Встроенный PWA Manifest и иконка для установки на Android/iOS прямо с GitHub Pages -->
+    <link id="pwaManifestLink" rel="manifest" href="">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2310b981'/%3E%3Cpath d='M50 22v56M36 36c0-6 6-10 14-10s14 4 14 10-6 10-14 10-14 4-14 10 6 10 14 10 14-4 14-10' stroke='white' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2310b981'/%3E%3Cpath d='M50 22v56M36 36c0-6 6-10 14-10s14 4 14 10-6 10-14 10-14 4-14 10 6 10 14 10 14-4 14-10' stroke='white' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+
+    <title>Учёт Зарплаты — Автомойка и Сервис</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-main: #f4f6f9;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --bg-hover: #eef2f6;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --header-bg: rgba(244, 246, 249, 0.9);
+            --nav-bg: rgba(255, 255, 255, 0.95);
+            --card-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05), 0 1px 3px -1px rgba(15, 23, 42, 0.03);
+            --accent-emerald: #059669;
+            --accent-emerald-soft: rgba(16, 185, 129, 0.12);
+            --accent-blue: #2563eb;
+            --chart-empty: #e2e8f0;
+        }
+
+        html.dark {
+            --bg-main: #0f1115;
+            --bg-card: #181b22;
+            --bg-input: #0f1115;
+            --bg-hover: #1f232c;
+            --border-color: #262b36;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --header-bg: rgba(15, 17, 21, 0.9);
+            --nav-bg: rgba(24, 27, 34, 0.95);
+            --card-shadow: none;
+            --accent-emerald: #10b981;
+            --accent-emerald-soft: rgba(16, 185, 129, 0.15);
+            --accent-blue: #3b82f6;
+            --chart-empty: #262b36;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            padding-bottom: 88px;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Семантические классы поверх переменных */
+        .app-header {
+            background-color: var(--header-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .app-nav {
+            background-color: var(--nav-bg);
+            border-top: 1px solid var(--border-color);
+        }
+        .app-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--card-shadow);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .app-subcard {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .app-subcard-hover:hover {
+            background-color: var(--bg-hover);
+        }
+        .text-main {
+            color: var(--text-primary);
+        }
+        .text-sub {
+            color: var(--text-secondary);
+        }
+        .text-dim {
+            color: var(--text-muted);
+        }
+        .border-theme {
+            border-color: var(--border-color);
+        }
+
+        /* Скрытие стрелок у input[type="number"] */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Плавные переходы вкладок */
+        .tab-section {
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .tab-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Стилизация скроллбара */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-200">
+
+    <!-- Верхняя панель (Header) -->
+    <header class="app-header sticky top-0 z-30 backdrop-blur-md px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md shadow-emerald-500/20 flex-shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 id="headerTitle" class="text-base font-bold text-main leading-tight truncate">Учёт заработка</h1>
+                    <p id="headerSubtitle" class="text-xs text-sub truncate">Автомойка и детейлинг</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <!-- Бейдж тарифа -->
+                <div class="app-card text-right px-2.5 py-1 rounded-xl">
+                    <span class="text-[10px] text-sub block leading-none mb-0.5">Тариф</span>
+                    <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400" id="currentRatesDisplay">300 ₽ / 1000 ₽</span>
+                </div>
+
+                <!-- Быстрая кнопка переключения темы -->
+                <button type="button" onclick="toggleTheme()" class="app-card w-9 h-9 rounded-xl flex items-center justify-center text-sub hover:text-main active:scale-95 transition" title="Сменить тему оформления" aria-label="Сменить тему">
+                    <!-- Иконка Солнца (показывается в тёмной теме) -->
+                    <svg id="iconSun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <!-- Иконка Луны (показывается в светлой теме) -->
+                    <svg id="iconMoon" class="w-5 h-5 block dark:hidden text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+        <!-- ==================== ВКЛАДКА 1: ГЛАВНАЯ (УЧЁТ) ==================== -->
+        <section id="tab-home" class="tab-section active space-y-4">
+            
+            <!-- Карточка выбора даты -->
+            <div class="app-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-sub">Дата смены</span>
+                    <span id="recordStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                        Новая запись
+                    </span>
+                </div>
+
+                <!-- Отображение выбранной даты -->
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <button type="button" onclick="shiftSelectedDate(-1)" class="app-subcard app-subcard-hover p-2.5 rounded-xl text-sub hover:text-main active:scale-95 transition" title="Предыдущий день">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    
+                    <div class="app-subcard flex-1 text-center rounded-xl py-2 px-3 relative cursor-pointer">
+                        <input type="date" id="homeDateInput" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" onchange="onHomeDateInputChange(this.value)">
+                        <div id="homeDateFormatted" class="text-base font-bold text-main">Сегодня, 4 декабря</div>
+                        <div id="homeDateWeekday" class="text-xs text-sub">Пятница, 2026</div>
+                    </div>
+
+                    <button type="button" onclick="shiftSelectedDate(1)" class="app-subcard app-subcard-hover p-2.5 rounded-xl text-sub hover:text-main active:scale-95 transition" title="Следующий день">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Быстрые кнопки выбора даты -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" id="btnYesterday" onclick="selectQuickDate(-1)" class="app-subcard app-subcard-hover py-2 px-3 rounded-xl text-xs font-medium text-sub active:scale-95 transition">
+                        Вчера
+                    </button>
+                    <button type="button" id="btnToday" onclick="selectQuickDate(0)" class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 active:scale-95 transition">
+                        Сегодня
+                    </button>
+                    <button type="button" onclick="switchTab('calendar')" class="app-subcard app-subcard-hover py-2 px-3 rounded-xl text-xs font-medium text-blue-600 dark:text-blue-400 active:scale-95 transition flex items-center justify-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        Календарь
+                    </button>
+                </div>
+            </div>
+
+            <!-- Основная карточка расчёта -->
+            <div class="app-card rounded-2xl p-5 space-y-5">
+                
+                <!-- Счётчик машин -->
+                <div>
+                    <label for="carsInput" class="block text-sm font-semibold text-sub mb-2.5 text-center">
+                        Количество обработанных машин
+                    </label>
+                    <div class="flex items-center justify-between gap-3">
+                        <button type="button" onclick="adjustCars(-1)" class="app-subcard app-subcard-hover w-16 h-16 rounded-2xl text-main text-3xl font-semibold flex items-center justify-center active:scale-90 transition select-none">
+                            −
+                        </button>
+                        <div class="flex-1">
+                            <input type="number" id="carsInput" min="0" max="999" inputmode="numeric" value="0" 
+                                oninput="calculateLiveTotal()" 
+                                onfocus="if(this.value==='0') this.value='';"
+                                onblur="if(this.value==='') { this.value='0'; calculateLiveTotal(); }"
+                                class="app-subcard w-full h-16 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-2xl text-center text-4xl font-extrabold text-main outline-none transition">
+                        </div>
+                        <button type="button" onclick="adjustCars(1)" class="app-subcard app-subcard-hover w-16 h-16 rounded-2xl text-emerald-600 dark:text-emerald-400 text-3xl font-semibold flex items-center justify-center active:scale-90 transition select-none">
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Переключатель полноценной смены -->
+                <div onclick="toggleShiftCheckbox()" class="app-subcard flex items-center justify-between p-4 rounded-2xl cursor-pointer active:scale-[0.99] transition select-none">
+                    <div class="flex items-center gap-3">
+                        <div id="shiftIconBox" class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-main">Полноценная смена</div>
+                            <div class="text-xs text-sub">Фиксированная доплата <span id="shiftBonusHint" class="text-emerald-600 dark:text-emerald-400 font-semibold">+1 000 ₽</span></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Кастомный тумблер -->
+                    <label class="relative inline-flex items-center cursor-pointer pointer-events-none">
+                        <input type="checkbox" id="fullShiftToggle" checked class="sr-only peer" onchange="calculateLiveTotal()">
+                        <div class="w-12 h-7 bg-slate-300 dark:bg-[#262b36] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:shadow-sm after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                </div>
+
+                <!-- Блок итогового расчёта -->
+                <div class="app-subcard rounded-2xl p-4 text-center space-y-1.5">
+                    <div class="text-xs font-medium text-sub">Итоговый заработок за день</div>
+                    <div id="liveTotalAmount" class="text-4xl sm:text-5xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">
+                        1 000 ₽
+                    </div>
+                    <div id="liveBreakdownText" class="text-xs text-sub pt-1.5 border-t border-theme">
+                        0 машин × 300 ₽ = 0 ₽ + Смена 1 000 ₽
+                    </div>
+                </div>
+
+                <!-- Кнопки сохранения и удаления -->
+                <div class="flex gap-2.5">
+                    <button type="button" id="btnDeleteHome" onclick="confirmDeleteRecord(currentSelectedDate)" class="hidden px-4 py-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 font-semibold hover:bg-red-500/20 active:scale-95 transition flex items-center justify-center" title="Удалить запись">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                    <button type="button" id="btnSaveRecord" onclick="saveCurrentRecord()" class="flex-1 py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-gray-950 font-bold text-base shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        <span id="btnSaveText">Сохранить запись</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Краткая сводка за текущий месяц -->
+            <div class="app-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold text-main">Сводка за <span id="homeSummaryMonthName" class="text-emerald-600 dark:text-emerald-400">Декабрь 2026</span></h2>
+                    <button type="button" onclick="switchTab('stats')" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Подробнее →</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="app-subcard rounded-xl p-3">
+                        <div class="text-[11px] text-sub mb-1">Заработано</div>
+                        <div id="homeMonthTotal" class="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 truncate">0 ₽</div>
+                    </div>
+                    <div class="app-subcard rounded-xl p-3">
+                        <div class="text-[11px] text-sub mb-1">Машин</div>
+                        <div id="homeMonthCars" class="text-sm sm:text-base font-bold text-main">0</div>
+                    </div>
+                    <div class="app-subcard rounded-xl p-3">
+                        <div class="text-[11px] text-sub mb-1">Смен</div>
+                        <div id="homeMonthShifts" class="text-sm sm:text-base font-bold text-blue-600 dark:text-blue-400">0</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 2: КАЛЕНДАРЬ ==================== -->
+        <section id="tab-calendar" class="tab-section space-y-4">
+            <div class="app-card rounded-2xl p-4">
+                <!-- Навигация по месяцам -->
+                <div class="flex items-center justify-between mb-4">
+                    <button type="button" onclick="changeCalendarMonth(-1)" class="app-subcard app-subcard-hover p-2.5 rounded-xl text-sub hover:text-main active:scale-95 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <div class="text-center">
+                        <h2 id="calendarMonthTitle" class="text-base font-bold text-main capitalize">Декабрь 2026</h2>
+                        <p id="calendarMonthSummary" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Итого: 0 ₽</p>
+                    </div>
+                    <button type="button" onclick="changeCalendarMonth(1)" class="app-subcard app-subcard-hover p-2.5 rounded-xl text-sub hover:text-main active:scale-95 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Дни недели -->
+                <div class="grid grid-cols-7 gap-1 text-center mb-2">
+                    <div class="text-xs font-semibold text-dim py-1">Пн</div>
+                    <div class="text-xs font-semibold text-dim py-1">Вт</div>
+                    <div class="text-xs font-semibold text-dim py-1">Ср</div>
+                    <div class="text-xs font-semibold text-dim py-1">Чт</div>
+                    <div class="text-xs font-semibold text-dim py-1">Пт</div>
+                    <div class="text-xs font-semibold text-rose-500/80 py-1">Сб</div>
+                    <div class="text-xs font-semibold text-rose-500/80 py-1">Вс</div>
+                </div>
+
+                <!-- Сетка дней -->
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1.5">
+                    <!-- Заполняется через JS -->
+                </div>
+
+                <!-- Легенда -->
+                <div class="flex items-center justify-center gap-4 mt-4 pt-3 border-t border-theme text-[11px] text-sub">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <span>Есть запись</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full border-2 border-blue-500"></span>
+                        <span>Сегодня</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка выбранного дня в календаре -->
+            <div id="calendarDayDetailCard" class="app-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs text-sub">Выбранная дата</div>
+                        <h3 id="calDetailDateTitle" class="text-base font-bold text-main">4 декабря 2026</h3>
+                    </div>
+                    <span id="calDetailBadge" class="text-xs font-medium px-2.5 py-1 rounded-full app-subcard text-sub flex-shrink-0">Нет записи</span>
+                </div>
+
+                <div id="calDetailContent" class="app-subcard rounded-xl p-3.5">
+                    <!-- Динамическое содержимое выбранного дня -->
+                </div>
+
+                <div id="calDetailActions" class="flex gap-2">
+                    <!-- Кнопки действий -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 3: СТАТИСТИКА И АНАЛИТИКА ==================== -->
+        <section id="tab-stats" class="tab-section space-y-4">
+            <!-- Переключатель месяца для статистики -->
+            <div class="app-card rounded-2xl p-3.5 flex items-center justify-between">
+                <button type="button" onclick="changeStatsMonth(-1)" class="app-subcard app-subcard-hover p-2 rounded-xl text-sub hover:text-main active:scale-95 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <div class="text-center">
+                    <h2 id="statsMonthTitle" class="text-base font-bold text-main capitalize">Декабрь 2026</h2>
+                    <div id="statsComparisonBadge" class="text-xs text-sub mt-0.5">Нет данных за прошлый месяц</div>
+                </div>
+                <button type="button" onclick="changeStatsMonth(1)" class="app-subcard app-subcard-hover p-2 rounded-xl text-sub hover:text-main active:scale-95 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+
+            <!-- Главная карточка дохода за месяц -->
+            <div class="app-card rounded-2xl p-5">
+                <div class="text-xs font-semibold text-sub uppercase tracking-wider mb-1">Общий заработок за месяц</div>
+                <div id="statTotalIncome" class="text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 mb-3">0 ₽</div>
+                <div class="grid grid-cols-2 gap-3 pt-3 border-t border-theme">
+                    <div>
+                        <div class="text-xs text-sub">За машины</div>
+                        <div id="statCarsIncome" class="text-base font-bold text-main mt-0.5">0 ₽</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-sub">За полноценные смены</div>
+                        <div id="statShiftsIncome" class="text-base font-bold text-blue-600 dark:text-blue-400 mt-0.5">0 ₽</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сетка показателей -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="app-card rounded-2xl p-4">
+                    <div class="text-xs text-sub mb-1">Обработано машин</div>
+                    <div id="statTotalCars" class="text-2xl font-bold text-main">0</div>
+                    <div id="statAvgCars" class="text-[11px] text-dim mt-1">В среднем: 0 / день</div>
+                </div>
+                <div class="app-card rounded-2xl p-4">
+                    <div class="text-xs text-sub mb-1">Полноценных смен</div>
+                    <div id="statTotalShifts" class="text-2xl font-bold text-blue-600 dark:text-blue-400">0</div>
+                    <div id="statWorkDays" class="text-[11px] text-dim mt-1">Всего рабочих дней: 0</div>
+                </div>
+                <div class="app-card rounded-2xl p-4">
+                    <div class="text-xs text-sub mb-1">Средний заработок</div>
+                    <div id="statAvgDaily" class="text-xl font-bold text-emerald-600 dark:text-emerald-400">0 ₽</div>
+                    <div class="text-[11px] text-dim mt-1">За 1 рабочий день</div>
+                </div>
+                <div class="app-card rounded-2xl p-4">
+                    <div class="text-xs text-sub mb-1">Самый прибыльный день</div>
+                    <div id="statBestDayAmount" class="text-xl font-bold text-amber-500 dark:text-amber-400">0 ₽</div>
+                    <div id="statBestDayDate" class="text-[11px] text-sub mt-1 truncate">—</div>
+                </div>
+            </div>
+
+            <!-- График 1: Ежедневный заработок -->
+            <div class="app-card rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-main">Динамика по дням месяца</h3>
+                    <span id="chartTooltipInfo" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Нажмите на столбец</span>
+                </div>
+                <div class="w-full overflow-x-auto pb-1">
+                    <div id="barChartContainer" class="min-w-[300px] h-48 flex items-end justify-between gap-1 pt-6 px-1 relative">
+                        <!-- Отрисовывается через JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- График 2: Структура дохода -->
+            <div class="app-card rounded-2xl p-4">
+                <h3 class="text-sm font-bold text-main mb-4">Структура заработка</h3>
+                <div class="flex items-center justify-around gap-4">
+                    <div class="relative w-32 h-32 flex-shrink-0">
+                        <svg id="donutChartSvg" viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                            <circle id="donutBgCircle" cx="50" cy="50" r="38" fill="transparent" stroke="var(--chart-empty)" stroke-width="14"></circle>
+                            <circle id="donutCarsSegment" cx="50" cy="50" r="38" fill="transparent" stroke="#10b981" stroke-width="14" stroke-dasharray="0 239" stroke-linecap="round" class="transition-all duration-500"></circle>
+                            <circle id="donutShiftsSegment" cx="50" cy="50" r="38" fill="transparent" stroke="#3b82f6" stroke-width="14" stroke-dasharray="0 239" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-500"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span class="text-[10px] text-sub">Машины</span>
+                            <span id="donutCenterPercent" class="text-sm font-bold text-main">0%</span>
+                        </div>
+                    </div>
+                    <div class="space-y-3 flex-1">
+                        <div class="app-subcard rounded-xl p-2.5">
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="flex items-center gap-1.5 text-sub font-medium">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                    За машины
+                                </span>
+                                <span id="legendCarsPercent" class="font-bold text-emerald-600 dark:text-emerald-400">0%</span>
+                            </div>
+                            <div id="legendCarsAmount" class="text-sm font-bold text-main pl-4">0 ₽</div>
+                        </div>
+                        <div class="app-subcard rounded-xl p-2.5">
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="flex items-center gap-1.5 text-sub font-medium">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                                    За смены
+                                </span>
+                                <span id="legendShiftsPercent" class="font-bold text-blue-600 dark:text-blue-400">0%</span>
+                            </div>
+                            <div id="legendShiftsAmount" class="text-sm font-bold text-main pl-4">0 ₽</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 4: ИСТОРИЯ ==================== -->
+        <section id="tab-history" class="tab-section space-y-4">
+            <!-- Фильтры -->
+            <div class="app-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-main">Фильтр записей</h2>
+                    <span id="historyCountBadge" class="text-xs font-medium text-sub">0 записей</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <select id="historyYearFilter" onchange="renderHistory()" class="app-subcard text-main text-sm font-medium rounded-xl px-3 py-2.5 outline-none focus:border-emerald-500">
+                        <option value="all">Все годы</option>
+                    </select>
+                    <select id="historyMonthFilter" onchange="renderHistory()" class="app-subcard text-main text-sm font-medium rounded-xl px-3 py-2.5 outline-none focus:border-emerald-500">
+                        <option value="all">Все месяцы</option>
+                        <option value="0">Январь</option>
+                        <option value="1">Февраль</option>
+                        <option value="2">Март</option>
+                        <option value="3">Апрель</option>
+                        <option value="4">Май</option>
+                        <option value="5">Июнь</option>
+                        <option value="6">Июль</option>
+                        <option value="7">Август</option>
+                        <option value="8">Сентябрь</option>
+                        <option value="9">Октябрь</option>
+                        <option value="10">Ноябрь</option>
+                        <option value="11">Декабрь</option>
+                    </select>
+                </div>
+                <div class="pt-2 border-t border-theme flex items-center justify-between text-xs">
+                    <span class="text-sub">Итого по выборке:</span>
+                    <span id="historyFilteredTotal" class="font-bold text-emerald-600 dark:text-emerald-400 text-sm">0 ₽</span>
+                </div>
+            </div>
+
+            <!-- Список записей -->
+            <div id="historyListContainer" class="space-y-2.5">
+                <!-- Заполняется через JS -->
+            </div>
+        </section>
+
+        <!-- ==================== ВКЛАДКА 5: НАСТРОЙКИ И ДАННЫЕ ==================== -->
+        <section id="tab-settings" class="tab-section space-y-4">
+            
+            <!-- Оформление (Светлая / Тёмная тема) -->
+            <div class="app-card rounded-2xl p-4 space-y-3">
+                <div>
+                    <h2 class="text-base font-bold text-main">Тема оформления</h2>
+                    <p class="text-xs text-sub mt-0.5">Выберите комфортный режим отображения интерфейса.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="btnThemeLight" onclick="setTheme('light')" class="p-3 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 transition">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        Светлая
+                    </button>
+                    <button type="button" id="btnThemeDark" onclick="setTheme('dark')" class="p-3 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 transition">
+                        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                        Тёмная
+                    </button>
+                </div>
+            </div>
+
+            <!-- Настройки тарифов -->
+            <div class="app-card rounded-2xl p-4 space-y-4">
+                <div>
+                    <h2 class="text-base font-bold text-main">Настройки тарифов</h2>
+                    <p class="text-xs text-sub mt-0.5">Новые тарифы применяются для новых расчётов. Ранее сохранённые дни сохраняют свои суммы.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label for="settingCarRate" class="block text-xs font-semibold text-sub mb-1.5">Оплата за 1 машину (₽)</label>
+                        <input type="number" id="settingCarRate" min="0" step="10" class="app-subcard w-full focus:border-emerald-500 rounded-xl px-3.5 py-3 text-main font-bold outline-none">
+                    </div>
+                    <div>
+                        <label for="settingShiftBonus" class="block text-xs font-semibold text-sub mb-1.5">Доплата за полноценную смену (₽)</label>
+                        <input type="number" id="settingShiftBonus" min="0" step="50" class="app-subcard w-full focus:border-emerald-500 rounded-xl px-3.5 py-3 text-main font-bold outline-none">
+                    </div>
+                </div>
+
+                <button type="button" onclick="saveSettings()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-gray-950 font-bold text-sm active:scale-[0.98] transition">
+                    Сохранить тарифы
+                </button>
+            </div>
+
+            <!-- Экспорт и резервное копирование -->
+            <div class="app-card rounded-2xl p-4 space-y-3">
+                <div>
+                    <h2 class="text-base font-bold text-main">Резервное копирование и Экспорт</h2>
+                    <p class="text-xs text-sub mt-0.5">Все данные надёжно хранятся в памяти устройства. Рекомендуем периодически делать копию.</p>
+                </div>
+
+                <button type="button" onclick="exportToCSV()" class="app-subcard app-subcard-hover w-full py-3.5 px-4 rounded-xl text-main font-semibold text-sm flex items-center justify-between active:scale-[0.99] transition">
+                    <span class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Выгрузить таблицу в Excel (CSV)
+                    </span>
+                    <span class="text-xs text-dim">.csv</span>
+                </button>
+
+                <button type="button" onclick="exportBackupJSON()" class="app-subcard app-subcard-hover w-full py-3.5 px-4 rounded-xl text-main font-semibold text-sm flex items-center justify-between active:scale-[0.99] transition">
+                    <span class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Скачать резервную копию
+                    </span>
+                    <span class="text-xs text-dim">.json</span>
+                </button>
+
+                <label class="app-subcard app-subcard-hover w-full py-3.5 px-4 rounded-xl text-main font-semibold text-sm flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+                    <span class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        Восстановить из резервной копии
+                    </span>
+                    <span class="text-xs text-dim">Выбрать файл</span>
+                    <input type="file" id="restoreFileInput" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                </label>
+            </div>
+
+            <!-- Инструкция для GitHub Pages и установки на телефон -->
+            <div class="app-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-main">Публикация на GitHub Pages</h2>
+                        <p class="text-xs text-sub">Бесплатный хостинг и установка на Android как приложение</p>
+                    </div>
+                </div>
+
+                <ol class="app-subcard rounded-xl p-3.5 space-y-2 text-xs text-sub list-decimal list-inside leading-relaxed">
+                    <li>Переименуйте этот файл в <code class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono font-semibold">index.html</code>.</li>
+                    <li>Создайте новый публичный репозиторий на <span class="font-semibold text-main">github.com</span> и загрузите в него <code class="font-mono text-main">index.html</code>.</li>
+                    <li>Откройте в репозитории <span class="font-semibold text-main">Settings → Pages</span>, выберите ветку <span class="font-semibold text-main">main</span> и нажмите <span class="font-semibold text-main">Save</span>.</li>
+                    <li>Откройте полученную ссылку в <span class="font-semibold text-main">Chrome на Android</span> и нажмите <span class="font-semibold text-main">«Добавить на гл. экран»</span> (установится как полноценное PWA-приложение).</li>
+                </ol>
+            </div>
+
+            <!-- Опасная зона -->
+            <div class="app-card border-red-500/30 rounded-2xl p-4 space-y-3">
+                <h2 class="text-sm font-bold text-red-600 dark:text-red-400">Сброс данных</h2>
+                <p class="text-xs text-sub">Удаление всех записей о заработке без возможности восстановления.</p>
+                <button type="button" onclick="confirmClearAllData()" class="w-full py-3 px-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/20 font-semibold text-sm active:scale-[0.99] transition">
+                    Очистить всю историю
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Нижняя панель навигации (Bottom Navigation Bar) -->
+    <nav class="app-nav fixed bottom-0 left-0 right-0 z-40 backdrop-blur-md px-2 py-1.5">
+        <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
+            <button type="button" onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-600 dark:text-emerald-400 transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                <span class="text-[10px] font-semibold">Учёт</span>
+            </button>
+            <button type="button" onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-sub hover:text-main transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span class="text-[10px] font-medium">Календарь</span>
+            </button>
+            <button type="button" onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-sub hover:text-main transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                <span class="text-[10px] font-medium">Статистика</span>
+            </button>
+            <button type="button" onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-sub hover:text-main transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-[10px] font-medium">История</span>
+            </button>
+            <button type="button" onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-sub hover:text-main transition">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span class="text-[10px] font-medium">Настройки</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Модальное окно подтверждения -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="app-card rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+                <div>
+                    <h3 id="modalTitle" class="text-base font-bold text-main">Подтвердите действие</h3>
+                    <p id="modalMessage" class="text-xs text-sub mt-0.5">Вы уверены?</p>
+                </div>
+            </div>
+            <div class="flex gap-2.5 pt-2">
+                <button type="button" onclick="closeModal()" class="app-subcard app-subcard-hover flex-1 py-2.5 px-4 rounded-xl text-main text-sm font-semibold transition">
+                    Отмена
+                </button>
+                <button type="button" id="modalConfirmBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-bold transition">
+                    Удалить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toastNotification" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="app-card border-emerald-500/40 text-main px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-sm font-semibold">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span id="toastMessage">Сохранено!</span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== СОСТОЯНИЕ И ХРАНИЛИЩЕ ====================
+        const STORAGE_KEY_RECORDS = 'carwash_salary_records_v1';
+        const STORAGE_KEY_SETTINGS = 'carwash_salary_settings_v1';
+        const STORAGE_KEY_THEME = 'carwash_salary_theme_v1';
+
+        const MONTHS_NOMINATIVE = [
+            'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+            'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+        ];
+        const MONTHS_GENITIVE = [
+            'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+            'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+        ];
+        const WEEKDAYS = [
+            'Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'
+        ];
+
+        // Данные приложения
+        let records = {};
+        let settings = {
+            carRate: 300,
+            shiftBonus: 1000
+        };
+        let currentTheme = 'light'; // Светлая тема по умолчанию
+
+        // Состояние навигации и дат
+        let currentSelectedDate = getLocalISODate(new Date());
+        let calendarViewDate = new Date();
+        let calendarSelectedDay = currentSelectedDate;
+        let statsViewDate = new Date();
+        let modalCallback = null;
+
+        // ==================== УПРАВЛЕНИЕ ТЕМОЙ (СВЕТЛАЯ / ТЁМНАЯ) ====================
+        function applyTheme(theme) {
+            currentTheme = theme === 'dark' ? 'dark' : 'light';
+            const htmlEl = document.documentElement;
+            const metaTheme = document.getElementById('metaThemeColor');
+
+            if (currentTheme === 'dark') {
+                htmlEl.classList.add('dark');
+                if (metaTheme) metaTheme.setAttribute('content', '#0f1115');
+            } else {
+                htmlEl.classList.remove('dark');
+                if (metaTheme) metaTheme.setAttribute('content', '#f4f6f9');
+            }
+
+            updateThemeButtonsUI();
+        }
+
+        function setTheme(theme) {
+            applyTheme(theme);
+            try {
+                localStorage.setItem(STORAGE_KEY_THEME, currentTheme);
+            } catch (e) {
+                console.error('Ошибка сохранения темы:', e);
+            }
+            loadDateIntoHome(currentSelectedDate);
+            if (document.getElementById('tab-stats').classList.contains('active')) {
+                renderStatistics();
+            }
+        }
+
+        function toggleTheme() {
+            setTheme(currentTheme === 'light' ? 'dark' : 'light');
+        }
+
+        function updateThemeButtonsUI() {
+            const btnLight = document.getElementById('btnThemeLight');
+            const btnDark = document.getElementById('btnThemeDark');
+            if (!btnLight || !btnDark) return;
+
+            if (currentTheme === 'light') {
+                btnLight.className = 'p-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-emerald-700 text-sm font-bold flex items-center justify-center gap-2 transition';
+                btnDark.className = 'app-subcard p-3 rounded-xl border text-sub text-sm font-semibold flex items-center justify-center gap-2 transition';
+            } else {
+                btnDark.className = 'p-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-400 text-sm font-bold flex items-center justify-center gap-2 transition';
+                btnLight.className = 'app-subcard p-3 rounded-xl border text-sub text-sm font-semibold flex items-center justify-center gap-2 transition';
+            }
+        }
+
+        // ==================== ВСТРОЕННЫЙ PWA МАНИФЕСТ ДЛЯ GITHUB PAGES ====================
+        function initPWAManifest() {
+            try {
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="115" fill="#10b981"/><path d="M256 112v288M184 184c0-32 32-52 72-52s72 20 72 52-32 52-72 52-72 20-72 52 32 52 72 52 72-20 72-52" stroke="white" stroke-width="36" stroke-linecap="round" fill="none"/></svg>`;
+                const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+
+                const manifest = {
+                    name: 'Учёт Зарплаты — Автомойка и Сервис',
+                    short_name: 'Учёт ЗП',
+                    description: 'Калькулятор и ежедневный учёт заработка по автомобилям и сменам',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#f4f6f9',
+                    theme_color: '#10b981',
+                    orientation: 'portrait',
+                    icons: [
+                        {
+                            src: iconUrl,
+                            sizes: '192x192',
+                            type: 'image/svg+xml',
+                            purpose: 'any maskable'
+                        },
+                        {
+                            src: iconUrl,
+                            sizes: '512x512',
+                            type: 'image/svg+xml',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+
+                const stringManifest = JSON.stringify(manifest);
+                const blob = new Blob([stringManifest], { type: 'application/manifest+json' });
+                const manifestURL = URL.createObjectURL(blob);
+                document.getElementById('pwaManifestLink').setAttribute('href', manifestURL);
+            } catch (e) {
+                console.warn('PWA manifest init skipped:', e);
+            }
+        }
+
+        // ==================== УТИЛИТЫ ДАТ И ФОРМАТИРОВАНИЯ ====================
+        function getLocalISODate(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseISODate(isoStr) {
+            const [y, m, d] = isoStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function formatCurrency(amount) {
+            return Number(amount).toLocaleString('ru-RU') + ' ₽';
+        }
+
+        function formatHumanDate(isoStr) {
+            const date = parseISODate(isoStr);
+            const todayStr = getLocalISODate(new Date());
+            const yest = new Date();
+            yest.setDate(yest.getDate() - 1);
+            const yestStr = getLocalISODate(yest);
+
+            const base = `${date.getDate()} ${MONTHS_GENITIVE[date.getMonth()]}`;
+            if (isoStr === todayStr) return `Сегодня, ${base}`;
+            if (isoStr === yestStr) return `Вчера, ${base}`;
+            return `${base} ${date.getFullYear()}`;
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            const container = toast.firstElementChild;
+            
+            toastMsg.textContent = msg;
+            if (isError) {
+                container.classList.remove('border-emerald-500/40');
+                container.classList.add('border-red-500/50');
+                container.firstElementChild.classList.replace('bg-emerald-500', 'bg-red-500');
+            } else {
+                container.classList.remove('border-red-500/50');
+                container.classList.add('border-emerald-500/40');
+                container.firstElementChild.classList.replace('bg-red-500', 'bg-emerald-500');
+            }
+
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 2600);
+        }
+
+        // ==================== ЗАГРУЗКА И СОХРАНЕНИЕ В LOCALSTORAGE ====================
+        function loadData() {
+            try {
+                const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    applyTheme(savedTheme);
+                } else {
+                    applyTheme('light');
+                }
+
+                const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                if (savedSettings) {
+                    const parsed = JSON.parse(savedSettings);
+                    settings.carRate = Number(parsed.carRate) >= 0 ? Number(parsed.carRate) : 300;
+                    settings.shiftBonus = Number(parsed.shiftBonus) >= 0 ? Number(parsed.shiftBonus) : 1000;
+                }
+
+                const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
+                if (savedRecords) {
+                    records = JSON.parse(savedRecords) || {};
+                }
+            } catch (e) {
+                console.error('Ошибка чтения localStorage:', e);
+                showToast('Ошибка загрузки сохранённых данных', true);
+            }
+        }
+
+        function persistRecords() {
+            try {
+                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+            } catch (e) {
+                console.error('Ошибка записи localStorage:', e);
+                showToast('Не удалось сохранить данные в память', true);
+            }
+        }
+
+        function persistSettings() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+            } catch (e) {
+                console.error('Ошибка сохранения настроек:', e);
+            }
+        }
+
+        // ==================== НАВИГАЦИЯ ПО ВКЛАДКАМ ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-emerald-600', 'dark:text-emerald-400', 'font-semibold');
+                btn.classList.add('text-sub');
+            });
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.remove('text-sub');
+            activeBtn.classList.add('text-emerald-600', 'dark:text-emerald-400', 'font-semibold');
+
+            const titles = {
+                home: ['Учёт заработка', 'Ежедневный расчёт смены'],
+                calendar: ['Календарь смен', 'Выберите день для просмотра'],
+                stats: ['Статистика', 'Аналитика и графики дохода'],
+                history: ['История записей', 'Все сохранённые смены'],
+                settings: ['Настройки', 'Тема, тарифы и GitHub']
+            };
+            document.getElementById('headerTitle').textContent = titles[tabName][0];
+            document.getElementById('headerSubtitle').textContent = titles[tabName][1];
+
+            if (tabName === 'home') {
+                loadDateIntoHome(currentSelectedDate);
+                updateHomeMonthSummary();
+            } else if (tabName === 'calendar') {
+                renderCalendar();
+            } else if (tabName === 'stats') {
+                renderStatistics();
+            } else if (tabName === 'history') {
+                populateHistoryYearFilter();
+                renderHistory();
+            } else if (tabName === 'settings') {
+                document.getElementById('settingCarRate').value = settings.carRate;
+                document.getElementById('settingShiftBonus').value = settings.shiftBonus;
+                updateThemeButtonsUI();
+            }
+        }
+
+        // ==================== ГЛАВНЫЙ ЭКРАН (УЧЁТ) ====================
+        function updateRateDisplays() {
+            document.getElementById('currentRatesDisplay').textContent = `${settings.carRate} ₽ / ${settings.shiftBonus} ₽`;
+            document.getElementById('shiftBonusHint').textContent = `+${formatCurrency(settings.shiftBonus)}`;
+        }
+
+        function loadDateIntoHome(isoDate) {
+            currentSelectedDate = isoDate;
+            const dateObj = parseISODate(isoDate);
+            
+            document.getElementById('homeDateInput').value = isoDate;
+            document.getElementById('homeDateFormatted').textContent = formatHumanDate(isoDate);
+            document.getElementById('homeDateWeekday').textContent = `${WEEKDAYS[dateObj.getDay()]}, ${dateObj.getFullYear()}`;
+
+            const todayStr = getLocalISODate(new Date());
+            const yest = new Date();
+            yest.setDate(yest.getDate() - 1);
+            const yestStr = getLocalISODate(yest);
+
+            const btnToday = document.getElementById('btnToday');
+            const btnYest = document.getElementById('btnYesterday');
+
+            btnToday.className = isoDate === todayStr 
+                ? 'py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 transition'
+                : 'app-subcard app-subcard-hover py-2 px-3 rounded-xl text-xs font-medium text-sub transition';
+
+            btnYest.className = isoDate === yestStr 
+                ? 'py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 transition'
+                : 'app-subcard app-subcard-hover py-2 px-3 rounded-xl text-xs font-medium text-sub transition';
+
+            const existing = records[isoDate];
+            const badge = document.getElementById('recordStatusBadge');
+            const btnSaveText = document.getElementById('btnSaveText');
+            const btnDeleteHome = document.getElementById('btnDeleteHome');
+
+            if (existing) {
+                badge.textContent = 'Запись сохранена';
+                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30';
+                btnSaveText.textContent = 'Обновить запись';
+                btnDeleteHome.classList.remove('hidden');
+
+                document.getElementById('carsInput').value = existing.cars;
+                document.getElementById('fullShiftToggle').checked = existing.fullShift;
+            } else {
+                badge.textContent = 'Новая запись';
+                badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20';
+                btnSaveText.textContent = 'Сохранить запись';
+                btnDeleteHome.classList.add('hidden');
+
+                document.getElementById('carsInput').value = 0;
+                document.getElementById('fullShiftToggle').checked = true;
+            }
+
+            calculateLiveTotal();
+            updateHomeMonthSummary();
+        }
+
+        function onHomeDateInputChange(val) {
+            if (val) {
+                loadDateIntoHome(val);
+            }
+        }
+
+        function selectQuickDate(offsetDays) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            loadDateIntoHome(getLocalISODate(d));
+        }
+
+        function shiftSelectedDate(delta) {
+            const d = parseISODate(currentSelectedDate);
+            d.setDate(d.getDate() + delta);
+            loadDateIntoHome(getLocalISODate(d));
+        }
+
+        function adjustCars(delta) {
+            const input = document.getElementById('carsInput');
+            let val = parseInt(input.value, 10) || 0;
+            val = Math.max(0, val + delta);
+            input.value = val;
+            calculateLiveTotal();
+        }
+
+        function toggleShiftCheckbox() {
+            const cb = document.getElementById('fullShiftToggle');
+            cb.checked = !cb.checked;
+            calculateLiveTotal();
+        }
+
+        function calculateLiveTotal() {
+            const input = document.getElementById('carsInput');
+            let cars = parseInt(input.value, 10);
+            if (isNaN(cars) || cars < 0) cars = 0;
+
+            const isFullShift = document.getElementById('fullShiftToggle').checked;
+            
+            const iconBox = document.getElementById('shiftIconBox');
+            if (isFullShift) {
+                iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition-colors';
+            } else {
+                iconBox.className = 'w-10 h-10 rounded-xl bg-slate-200/70 dark:bg-[#181b22] text-dim flex items-center justify-center transition-colors';
+            }
+
+            const carRate = settings.carRate;
+            const shiftBonus = isFullShift ? settings.shiftBonus : 0;
+            const carsSum = cars * carRate;
+            const total = carsSum + shiftBonus;
+
+            document.getElementById('liveTotalAmount').textContent = formatCurrency(total);
+            
+            const shiftText = isFullShift ? `Смена ${formatCurrency(shiftBonus)}` : 'Без доплаты за смену';
+            document.getElementById('liveBreakdownText').textContent = 
+                `${cars} маш. × ${carRate} ₽ = ${formatCurrency(carsSum)} + ${shiftText}`;
+        }
+
+        function saveCurrentRecord() {
+            let cars = parseInt(document.getElementById('carsInput').value, 10);
+            if (isNaN(cars) || cars < 0) cars = 0;
+            document.getElementById('carsInput').value = cars;
+
+            const isFullShift = document.getElementById('fullShiftToggle').checked;
+            const carRate = settings.carRate;
+            const shiftBonus = isFullShift ? settings.shiftBonus : 0;
+            const total = (cars * carRate) + shiftBonus;
+
+            const isUpdate = Boolean(records[currentSelectedDate]);
+
+            records[currentSelectedDate] = {
+                date: currentSelectedDate,
+                cars: cars,
+                fullShift: isFullShift,
+                carRate: carRate,
+                shiftBonus: shiftBonus,
+                total: total,
+                updatedAt: new Date().toISOString()
+            };
+
+            persistRecords();
+            loadDateIntoHome(currentSelectedDate);
+            showToast(isUpdate ? 'Запись успешно обновлена!' : 'Заработок сохранён!');
+        }
+
+        function updateHomeMonthSummary() {
+            const selDateObj = parseISODate(currentSelectedDate);
+            const year = selDateObj.getFullYear();
+            const month = selDateObj.getMonth();
+
+            document.getElementById('homeSummaryMonthName').textContent = `${MONTHS_NOMINATIVE[month]} ${year}`;
+
+            const stats = getMonthStats(year, month);
+            document.getElementById('homeMonthTotal').textContent = formatCurrency(stats.totalIncome);
+            document.getElementById('homeMonthCars').textContent = stats.totalCars;
+            document.getElementById('homeMonthShifts').textContent = stats.totalShifts;
+        }
+
+        // ==================== КАЛЕНДАРЬ ====================
+        function changeCalendarMonth(delta) {
+            calendarViewDate.setMonth(calendarViewDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const year = calendarViewDate.getFullYear();
+            const month = calendarViewDate.getMonth();
+            const todayStr = getLocalISODate(new Date());
+
+            document.getElementById('calendarMonthTitle').textContent = `${MONTHS_NOMINATIVE[month]} ${year}`;
+            const mStats = getMonthStats(year, month);
+            document.getElementById('calendarMonthSummary').textContent = `Заработано: ${formatCurrency(mStats.totalIncome)} (${mStats.totalCars} маш.)`;
+
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < startOffset; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'h-14 rounded-xl bg-slate-200/40 dark:bg-[#0f1115]/40';
+                grid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isoStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const rec = records[isoStr];
+                const isToday = isoStr === todayStr;
+                const isSelected = isoStr === calendarSelectedDay;
+
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.onclick = () => selectCalendarDay(isoStr);
+
+                let baseClasses = 'h-14 rounded-xl p-1 flex flex-col items-center justify-between border transition active:scale-95 relative ';
+                if (isSelected) {
+                    baseClasses += 'bg-emerald-500/15 border-emerald-500 text-main shadow-sm';
+                } else if (rec) {
+                    baseClasses += 'app-subcard border-emerald-500/40 text-main hover:border-emerald-500';
+                } else {
+                    baseClasses += 'app-subcard app-subcard-hover text-sub';
+                }
+
+                if (isToday && !isSelected) {
+                    baseClasses += ' ring-2 ring-blue-500/60';
+                }
+
+                cell.className = baseClasses;
+
+                const dayNumHtml = `<span class="text-xs font-bold ${isToday ? 'text-blue-600 dark:text-blue-400' : (rec ? 'text-main' : 'text-sub')}">${day}</span>`;
+                
+                let infoHtml = '';
+                if (rec) {
+                    const shortSum = rec.total >= 1000 ? (rec.total / 1000).toFixed(rec.total % 1000 === 0 ? 0 : 1) + 'к' : rec.total;
+                    infoHtml = `
+                        <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 leading-none">${shortSum}</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    `;
+                } else {
+                    infoHtml = `<span class="text-[10px] text-transparent">0</span>`;
+                }
+
+                cell.innerHTML = dayNumHtml + infoHtml;
+                grid.appendChild(cell);
+            }
+
+            renderCalendarDayDetail(calendarSelectedDay);
+        }
+
+        function selectCalendarDay(isoStr) {
+            calendarSelectedDay = isoStr;
+            renderCalendar();
+        }
+
+        function renderCalendarDayDetail(isoStr) {
+            const dateObj = parseISODate(isoStr);
+            document.getElementById('calDetailDateTitle').textContent = 
+                `${dateObj.getDate()} ${MONTHS_GENITIVE[dateObj.getMonth()]} ${dateObj.getFullYear()} (${WEEKDAYS[dateObj.getDay()].toLowerCase()})`;
+
+            const rec = records[isoStr];
+            const badge = document.getElementById('calDetailBadge');
+            const content = document.getElementById('calDetailContent');
+            const actions = document.getElementById('calDetailActions');
+
+            if (rec) {
+                badge.textContent = 'Запись внесена';
+                badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex-shrink-0';
+
+                const carsSum = rec.cars * rec.carRate;
+                content.innerHTML = `
+                    <div class="flex items-center justify-between mb-2 pb-2 border-b border-theme">
+                        <span class="text-xs text-sub">Итоговый заработок</span>
+                        <span class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">${formatCurrency(rec.total)}</span>
+                    </div>
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-sub">Обработано машин:</span>
+                            <span class="text-main font-semibold">${rec.cars} шт. × ${rec.carRate} ₽ = ${formatCurrency(carsSum)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sub">Полноценная смена:</span>
+                            <span class="${rec.fullShift ? 'text-blue-600 dark:text-blue-400 font-semibold' : 'text-dim'}">
+                                ${rec.fullShift ? `Да (+${formatCurrency(rec.shiftBonus)})` : 'Нет (0 ₽)'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+
+                actions.innerHTML = `
+                    <button type="button" onclick="editRecordFromExternal('${isoStr}')" class="flex-1 py-2.5 px-4 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 font-semibold text-xs hover:bg-blue-500/20 transition">
+                        Редактировать
+                    </button>
+                    <button type="button" onclick="confirmDeleteRecord('${isoStr}')" class="py-2.5 px-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 font-semibold text-xs hover:bg-red-500/20 transition">
+                        Удалить
+                    </button>
+                `;
+            } else {
+                badge.textContent = 'Нет записи';
+                badge.className = 'text-xs font-medium px-2.5 py-1 rounded-full app-subcard text-sub flex-shrink-0';
+
+                content.innerHTML = `
+                    <p class="text-xs text-sub text-center py-2">За этот день ещё не внесены данные о работе.</p>
+                `;
+
+                actions.innerHTML = `
+                    <button type="button" onclick="editRecordFromExternal('${isoStr}')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white dark:text-gray-950 font-bold text-xs hover:opacity-90 transition">
+                        + Добавить заработок за этот день
+                    </button>
+                `;
+            }
+        }
+
+        function editRecordFromExternal(isoStr) {
+            currentSelectedDate = isoStr;
+            switchTab('home');
+        }
+
+        // ==================== СТАТИСТИКА И АНАЛИТИКА ====================
+        function getMonthStats(year, month) {
+            let totalIncome = 0;
+            let carsIncome = 0;
+            let shiftsIncome = 0;
+            let totalCars = 0;
+            let totalShifts = 0;
+            let workDays = 0;
+            let bestDay = null;
+            const dailyMap = {};
+
+            Object.values(records).forEach(rec => {
+                const d = parseISODate(rec.date);
+                if (d.getFullYear() === year && d.getMonth() === month) {
+                    const cSum = rec.cars * rec.carRate;
+                    const sSum = rec.fullShift ? rec.shiftBonus : 0;
+
+                    totalIncome += rec.total;
+                    carsIncome += cSum;
+                    shiftsIncome += sSum;
+                    totalCars += rec.cars;
+                    if (rec.fullShift) totalShifts++;
+                    workDays++;
+                    dailyMap[d.getDate()] = rec.total;
+
+                    if (!bestDay || rec.total > bestDay.total) {
+                        bestDay = rec;
+                    }
+                }
+            });
+
+            return {
+                totalIncome,
+                carsIncome,
+                shiftsIncome,
+                totalCars,
+                totalShifts,
+                workDays,
+                avgDaily: workDays > 0 ? Math.round(totalIncome / workDays) : 0,
+                avgCars: workDays > 0 ? (totalCars / workDays).toFixed(1) : 0,
+                bestDay,
+                dailyMap
+            };
+        }
+
+        function changeStatsMonth(delta) {
+            statsViewDate.setMonth(statsViewDate.getMonth() + delta);
+            renderStatistics();
+        }
+
+        function renderStatistics() {
+            const year = statsViewDate.getFullYear();
+            const month = statsViewDate.getMonth();
+
+            document.getElementById('statsMonthTitle').textContent = `${MONTHS_NOMINATIVE[month]} ${year}`;
+
+            const currentStats = getMonthStats(year, month);
+
+            const prevDate = new Date(year, month - 1, 1);
+            const prevStats = getMonthStats(prevDate.getFullYear(), prevDate.getMonth());
+
+            const compBadge = document.getElementById('statsComparisonBadge');
+            if (prevStats.totalIncome === 0 && currentStats.totalIncome === 0) {
+                compBadge.textContent = 'Нет данных для сравнения';
+                compBadge.className = 'text-xs text-sub mt-0.5';
+            } else if (prevStats.totalIncome === 0) {
+                compBadge.textContent = `+${formatCurrency(currentStats.totalIncome)} к прошлому месяцу`;
+                compBadge.className = 'text-xs text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5';
+            } else {
+                const diff = currentStats.totalIncome - prevStats.totalIncome;
+                const pct = Math.round((diff / prevStats.totalIncome) * 100);
+                if (diff >= 0) {
+                    compBadge.textContent = `▲ +${formatCurrency(diff)} (+${pct}%) к прошлому месяцу`;
+                    compBadge.className = 'text-xs text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5';
+                } else {
+                    compBadge.textContent = `▼ ${formatCurrency(diff)} (${pct}%) к прошлому месяцу`;
+                    compBadge.className = 'text-xs text-rose-600 dark:text-rose-400 font-semibold mt-0.5';
+                }
+            }
+
+            document.getElementById('statTotalIncome').textContent = formatCurrency(currentStats.totalIncome);
+            document.getElementById('statCarsIncome').textContent = formatCurrency(currentStats.carsIncome);
+            document.getElementById('statShiftsIncome').textContent = formatCurrency(currentStats.shiftsIncome);
+            
+            document.getElementById('statTotalCars').textContent = currentStats.totalCars;
+            document.getElementById('statAvgCars').textContent = `В среднем: ${currentStats.avgCars} / день`;
+            
+            document.getElementById('statTotalShifts').textContent = currentStats.totalShifts;
+            document.getElementById('statWorkDays').textContent = `Всего рабочих дней: ${currentStats.workDays}`;
+            
+            document.getElementById('statAvgDaily').textContent = formatCurrency(currentStats.avgDaily);
+
+            if (currentStats.bestDay) {
+                document.getElementById('statBestDayAmount').textContent = formatCurrency(currentStats.bestDay.total);
+                const bd = parseISODate(currentStats.bestDay.date);
+                document.getElementById('statBestDayDate').textContent = `${bd.getDate()} ${MONTHS_GENITIVE[bd.getMonth()]} (${currentStats.bestDay.cars} маш.)`;
+            } else {
+                document.getElementById('statBestDayAmount').textContent = '0 ₽';
+                document.getElementById('statBestDayDate').textContent = 'Нет записей';
+            }
+
+            renderBarChart(year, month, currentStats.dailyMap);
+            renderDonutChart(currentStats.carsIncome, currentStats.shiftsIncome, currentStats.totalIncome);
+        }
+
+        function renderBarChart(year, month, dailyMap) {
+            const container = document.getElementById('barChartContainer');
+            container.innerHTML = '';
+
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const values = Object.values(dailyMap);
+            const maxVal = values.length > 0 ? Math.max(...values) : 1000;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const val = dailyMap[day] || 0;
+                const heightPct = val > 0 ? Math.max(8, Math.round((val / maxVal) * 100)) : 3;
+
+                const barWrapper = document.createElement('button');
+                barWrapper.type = 'button';
+                barWrapper.className = 'flex-1 h-full flex flex-col items-center justify-end group focus:outline-none';
+                barWrapper.onclick = () => {
+                    document.getElementById('chartTooltipInfo').textContent = `${day} ${MONTHS_GENITIVE[month]}: ${formatCurrency(val)}`;
+                };
+
+                const bar = document.createElement('div');
+                bar.style.height = `${heightPct}%`;
+                bar.className = val > 0 
+                    ? 'w-full max-w-[10px] rounded-t-sm bg-emerald-500 group-hover:bg-emerald-400 group-focus:bg-amber-500 transition-all duration-300'
+                    : 'w-full max-w-[10px] rounded-t-sm bg-slate-200 dark:bg-[#262b36]';
+
+                const label = document.createElement('span');
+                label.className = 'text-[9px] text-dim mt-1';
+                label.textContent = (day === 1 || day % 5 === 0 || day === daysInMonth) ? day : '';
+
+                barWrapper.appendChild(bar);
+                barWrapper.appendChild(label);
+                container.appendChild(barWrapper);
+            }
+        }
+
+        function renderDonutChart(carsIncome, shiftsIncome, total) {
+            const circumference = 2 * Math.PI * 38;
+            const carsCircle = document.getElementById('donutCarsSegment');
+            const shiftsCircle = document.getElementById('donutShiftsSegment');
+
+            if (total === 0) {
+                carsCircle.setAttribute('stroke-dasharray', `0 ${circumference}`);
+                shiftsCircle.setAttribute('stroke-dasharray', `0 ${circumference}`);
+                document.getElementById('donutCenterPercent').textContent = '0%';
+                document.getElementById('legendCarsPercent').textContent = '0%';
+                document.getElementById('legendShiftsPercent').textContent = '0%';
+                document.getElementById('legendCarsAmount').textContent = '0 ₽';
+                document.getElementById('legendShiftsAmount').textContent = '0 ₽';
+                return;
+            }
+
+            const carsPct = Math.round((carsIncome / total) * 100);
+            const shiftsPct = 100 - carsPct;
+
+            const carsDash = (carsIncome / total) * circumference;
+            const shiftsDash = (shiftsIncome / total) * circumference;
+
+            carsCircle.setAttribute('stroke-dasharray', `${carsDash} ${circumference}`);
+            carsCircle.setAttribute('stroke-dashoffset', '0');
+
+            shiftsCircle.setAttribute('stroke-dasharray', `${shiftsDash} ${circumference}`);
+            shiftsCircle.setAttribute('stroke-dashoffset', `-${carsDash}`);
+
+            document.getElementById('donutCenterPercent').textContent = `${carsPct}%`;
+            document.getElementById('legendCarsPercent').textContent = `${carsPct}%`;
+            document.getElementById('legendShiftsPercent').textContent = `${shiftsPct}%`;
+            document.getElementById('legendCarsAmount').textContent = formatCurrency(carsIncome);
+            document.getElementById('legendShiftsAmount').textContent = formatCurrency(shiftsIncome);
+        }
+
+        // ==================== ИСТОРИЯ ====================
+        function populateHistoryYearFilter() {
+            const select = document.getElementById('historyYearFilter');
+            const currentVal = select.value;
+            const years = new Set([new Date().getFullYear()]);
+
+            Object.keys(records).forEach(iso => {
+                years.add(parseISODate(iso).getFullYear());
+            });
+
+            const sortedYears = Array.from(years).sort((a, b) => b - a);
+            select.innerHTML = '<option value="all">Все годы</option>';
+            sortedYears.forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = String(y);
+                opt.textContent = `${y} год`;
+                select.appendChild(opt);
+            });
+
+            if (Array.from(select.options).some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function renderHistory() {
+            const yearFilter = document.getElementById('historyYearFilter').value;
+            const monthFilter = document.getElementById('historyMonthFilter').value;
+            const container = document.getElementById('historyListContainer');
+
+            const allRecords = Object.values(records).sort((a, b) => b.date.localeCompare(a.date));
+
+            const filtered = allRecords.filter(rec => {
+                const d = parseISODate(rec.date);
+                const matchYear = yearFilter === 'all' || String(d.getFullYear()) === yearFilter;
+                const matchMonth = monthFilter === 'all' || String(d.getMonth()) === monthFilter;
+                return matchYear && matchMonth;
+            });
+
+            const totalFilteredSum = filtered.reduce((acc, r) => acc + r.total, 0);
+            document.getElementById('historyCountBadge').textContent = `${filtered.length} зап.`;
+            document.getElementById('historyFilteredTotal').textContent = formatCurrency(totalFilteredSum);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="app-card rounded-2xl p-8 text-center space-y-2">
+                        <div class="text-sub text-sm">Записей за выбранный период не найдено</div>
+                        <button type="button" onclick="switchTab('home')" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">
+                            + Добавить новую запись
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(rec => {
+                const d = parseISODate(rec.date);
+                const dateStr = `${d.getDate()} ${MONTHS_GENITIVE[d.getMonth()]} ${d.getFullYear()}`;
+                const weekday = WEEKDAYS[d.getDay()];
+                const carsPay = rec.cars * rec.carRate;
+
+                return `
+                    <div class="app-card rounded-2xl p-4 space-y-3">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="text-sm font-bold text-main">${dateStr}</div>
+                                <div class="text-xs text-sub">${weekday}</div>
+                            </div>
+                            <div class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">${formatCurrency(rec.total)}</div>
+                        </div>
+                        
+                        <div class="app-subcard grid grid-cols-2 gap-2 rounded-xl p-2.5 text-xs">
+                            <div>
+                                <span class="text-sub block">Машины (${rec.cars} × ${rec.carRate} ₽)</span>
+                                <span class="text-main font-bold">${formatCurrency(carsPay)}</span>
+                            </div>
+                            <div>
+                                <span class="text-sub block">Полноценная смена</span>
+                                <span class="${rec.fullShift ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-dim'}">
+                                    ${rec.fullShift ? `+${formatCurrency(rec.shiftBonus)}` : 'Нет'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-2 pt-1">
+                            <button type="button" onclick="editRecordFromExternal('${rec.date}')" class="app-subcard app-subcard-hover px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 transition">
+                                Изменить
+                            </button>
+                            <button type="button" onclick="confirmDeleteRecord('${rec.date}')" class="app-subcard px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition">
+                                Удалить
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== УДАЛЕНИЕ И МОДАЛЬНЫЕ ОКНА ====================
+        function openModal(title, message, confirmBtnText, onConfirm) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            confirmBtn.textContent = confirmBtnText;
+            
+            modalCallback = onConfirm;
+            confirmBtn.onclick = () => {
+                if (modalCallback) modalCallback();
+                closeModal();
+            };
+
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modalCallback = null;
+        }
+
+        function confirmDeleteRecord(isoDate) {
+            const rec = records[isoDate];
+            if (!rec) return;
+
+            openModal(
+                'Удалить запись?',
+                `Вы действительно хотите удалить запись за ${formatHumanDate(isoDate)} (${formatCurrency(rec.total)})?`,
+                'Удалить',
+                () => {
+                    delete records[isoDate];
+                    persistRecords();
+                    showToast('Запись удалена');
+
+                    if (document.getElementById('tab-home').classList.contains('active')) {
+                        loadDateIntoHome(currentSelectedDate);
+                    }
+                    if (document.getElementById('tab-calendar').classList.contains('active')) {
+                        renderCalendar();
+                    }
+                    if (document.getElementById('tab-history').classList.contains('active')) {
+                        renderHistory();
+                    }
+                }
+            );
+        }
+
+        function confirmClearAllData() {
+            openModal(
+                'Удалить ВСЕ данные?',
+                'Вся история заработка будет безвозвратно удалена с этого устройства. Рекомендуем сначала скачать резервную копию.',
+                'Очистить всё',
+                () => {
+                    records = {};
+                    persistRecords();
+                    loadDateIntoHome(currentSelectedDate);
+                    showToast('Все записи очищены');
+                }
+            );
+        }
+
+        // ==================== НАСТРОЙКИ, ЭКСПОРТ И БЭКАП ====================
+        function saveSettings() {
+            const newCarRate = parseInt(document.getElementById('settingCarRate').value, 10);
+            const newShiftBonus = parseInt(document.getElementById('settingShiftBonus').value, 10);
+
+            if (isNaN(newCarRate) || newCarRate < 0 || isNaN(newShiftBonus) || newShiftBonus < 0) {
+                showToast('Введите корректные положительные числа', true);
+                return;
+            }
+
+            settings.carRate = newCarRate;
+            settings.shiftBonus = newShiftBonus;
+            persistSettings();
+            updateRateDisplays();
+            calculateLiveTotal();
+            showToast('Новые тарифы сохранены!');
+        }
+
+        function exportToCSV() {
+            const sorted = Object.values(records).sort((a, b) => b.date.localeCompare(a.date));
+            if (sorted.length === 0) {
+                showToast('Нет записей для выгрузки', true);
+                return;
+            }
+
+            let csvContent = '\uFEFF';
+            csvContent += 'Дата;День недели;Количество машин;Ставка за машину (₽);Оплата за машины (₽);Полноценная смена;Доплата за смену (₽);Итого за день (₽)\n';
+
+            sorted.forEach(rec => {
+                const d = parseISODate(rec.date);
+                const dateFormatted = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+                const weekday = WEEKDAYS[d.getDay()];
+                const carsPay = rec.cars * rec.carRate;
+                const shiftText = rec.fullShift ? 'Да' : 'Нет';
+                const shiftPay = rec.fullShift ? rec.shiftBonus : 0;
+
+                csvContent += `${dateFormatted};${weekday};${rec.cars};${rec.carRate};${carsPay};${shiftText};${shiftPay};${rec.total}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `zarplata_avtomoyka_${getLocalISODate(new Date())}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Файл Excel (CSV) скачан!');
+        }
+
+        function exportBackupJSON() {
+            const backupData = {
+                app: 'CarWashSalaryTracker',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                settings: settings,
+                records: records
+            };
+
+            const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `backup_zarplata_${getLocalISODate(new Date())}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Резервная копия сохранена!');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data || typeof data.records !== 'object') {
+                        throw new Error('Неверный формат файла');
+                    }
+
+                    openModal(
+                        'Восстановить данные?',
+                        `Найдено записей: ${Object.keys(data.records).length}. Текущие записи будут объединены или перезаписаны данными из файла.`,
+                        'Восстановить',
+                        () => {
+                            records = { ...records, ...data.records };
+                            if (data.settings) {
+                                settings.carRate = Number(data.settings.carRate) || 300;
+                                settings.shiftBonus = Number(data.settings.shiftBonus) || 1000;
+                                persistSettings();
+                                updateRateDisplays();
+                            }
+                            persistRecords();
+                            loadDateIntoHome(currentSelectedDate);
+                            showToast('Данные успешно восстановлены!');
+                        }
+                    );
+                } catch (err) {
+                    showToast('Ошибка: повреждённый или неверный файл копии', true);
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            initPWAManifest();
+            loadData();
+            updateRateDisplays();
+            loadDateIntoHome(currentSelectedDate);
+        });
+    </script>
+</body>
+</html>
+```
